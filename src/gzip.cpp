@@ -7,7 +7,7 @@
 #include <libdeflate.h>
 
 namespace bedschem {
-	static constexpr std::size_t kMaximumSize = std::size_t{ 1 } << 30;
+	static constexpr std::size_t kMaximumSize = std::size_t{ 1 } << 28;
 	static constexpr std::size_t kMinimumSize = std::size_t{ 1 } << 16;
 	static constexpr std::size_t kTrailerSize = 4;
 

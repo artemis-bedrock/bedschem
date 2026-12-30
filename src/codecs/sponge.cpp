@@ -4,7 +4,6 @@
 #include "java/blocks.h"
 
 #include <cstdint>
-#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -19,6 +18,8 @@ namespace bedschem::codecs::sponge {
 		const nbt::Compound* palette{};
 		const nbt::ByteArray* data{};
 	};
+
+	static constexpr int32_t kMaximumPaletteId = 1 << 20;
 
 	[[nodiscard]] static std::optional<int32_t> readDimension(const nbt::Compound& schematic, const std::string_view name) {
 		const auto* value = schematic.get<int16_t>(name);
@@ -52,7 +53,7 @@ namespace bedschem::codecs::sponge {
 		std::vector<java::PaletteEntry> converted;
 		for (const auto& [blockState, tag] : entries) {
 			const auto* id = tag.get<int32_t>();
-			if (!id || *id < 0) {
+			if (!id || *id < 0 || *id > kMaximumPaletteId) {
 				return failure(ErrorCode::InvalidField, "Palette." + blockState);
 			}
 
@@ -103,7 +104,7 @@ namespace bedschem::codecs::sponge {
 
 		const BlockPos size{ .x = *width, .y = *height, .z = *length };
 		const auto volume = static_cast<int64_t>(size.x) * size.y * size.z;
-		if (volume <= 0 || volume > std::numeric_limits<int32_t>::max()) {
+		if (!isValidSize(size)) {
 			return failure(ErrorCode::InvalidField, "Width, Height or Length");
 		}
 
