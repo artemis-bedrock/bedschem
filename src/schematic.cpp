@@ -1,6 +1,18 @@
 #include "bedschem/schematic.h"
 
+#include <initializer_list>
+
 namespace bedschem {
+	bool isValidSize(const BlockPos size) noexcept {
+		for (const auto side : { size.x, size.y, size.z }) {
+			if (side <= 0 || side > kMaximumSide) {
+				return false;
+			}
+		}
+
+		return static_cast<int64_t>(size.x) * size.y * size.z <= kMaximumVolume;
+	}
+
 	Schematic Schematic::filled(const BlockPos size, const int32_t paletteIndex) {
 		Schematic schematic{ .size = size };
 		const auto volume = static_cast<std::size_t>(schematic.volume());

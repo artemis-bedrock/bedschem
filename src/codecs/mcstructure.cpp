@@ -5,7 +5,6 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
-#include <limits>
 #include <optional>
 #include <string>
 
@@ -29,15 +28,6 @@ namespace bedschem::codecs::mcstructure {
 		}
 
 		return BlockPos{ .x = values[0], .y = values[1], .z = values[2] };
-	}
-
-	[[nodiscard]] static bool isValidSize(const BlockPos size) {
-		if (size.x <= 0 || size.y <= 0 || size.z <= 0) {
-			return false;
-		}
-
-		const auto volume = static_cast<int64_t>(size.x) * size.y * size.z;
-		return volume <= std::numeric_limits<int32_t>::max();
 	}
 
 	[[nodiscard]] static std::optional<BlockState> readBlockState(const nbt::Tag& tag) {

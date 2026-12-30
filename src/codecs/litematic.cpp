@@ -7,7 +7,6 @@
 #include <bit>
 #include <cstdint>
 #include <cstdlib>
-#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -36,6 +35,24 @@ namespace bedschem::codecs::litematic {
 		return BlockPos{ .x = *x, .y = *y, .z = *z };
 	}
 
+	static constexpr int32_t kMaximumPosition = 1 << 29;
+
+	[[nodiscard]] static bool isValidPlace(const BlockPos position, const BlockPos size) {
+		for (const auto coordinate : { position.x, position.y, position.z }) {
+			if (coordinate < -kMaximumPosition || coordinate > kMaximumPosition) {
+				return false;
+			}
+		}
+
+		for (const auto side : { size.x, size.y, size.z }) {
+			if (side == 0 || side < -kMaximumSide || side > kMaximumSide) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	[[nodiscard]] static int32_t minimumCorner(const int32_t position, const int32_t size) {
 		return size < 0 ? position + size + 1 : position;
 	}
@@ -58,9 +75,13 @@ namespace bedschem::codecs::litematic {
 			return failure(ErrorCode::MissingField, "Regions." + name);
 		}
 
+		if (!isValidPlace(*position, *size)) {
+			return failure(ErrorCode::InvalidField, "Regions." + name + ".Position or Size");
+		}
+
 		const BlockPos extent{ .x = std::abs(size->x), .y = std::abs(size->y), .z = std::abs(size->z) };
 		const auto volume = volumeOf(extent);
-		if (volume <= 0 || volume > std::numeric_limits<int32_t>::max()) {
+		if (!isValidSize(extent)) {
 			return failure(ErrorCode::InvalidField, "Regions." + name + ".Size");
 		}
 
@@ -164,7 +185,7 @@ namespace bedschem::codecs::litematic {
 		}
 
 		const BlockPos size{ .x = maximum.x - minimum.x + 1, .y = maximum.y - minimum.y + 1, .z = maximum.z - minimum.z + 1 };
-		if (volumeOf(size) > std::numeric_limits<int32_t>::max()) {
+		if (!isValidSize(size)) {
 			return failure(ErrorCode::InvalidField, "Regions");
 		}
 

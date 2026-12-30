@@ -10,6 +10,8 @@
 namespace bedschem {
 	inline constexpr int32_t kVoid = -1;
 	inline constexpr std::size_t kLayerCount = 2;
+	inline constexpr int32_t kMaximumSide = 65535;
+	inline constexpr int64_t kMaximumVolume = int64_t{ 1 } << 28;
 
 	struct BlockPos {
 		int32_t x{};
@@ -18,6 +20,8 @@ namespace bedschem {
 
 		[[nodiscard]] bool operator==(const BlockPos& other) const = default;
 	};
+
+	[[nodiscard]] bool isValidSize(BlockPos size) noexcept;
 
 	struct BlockState {
 		std::string name;
