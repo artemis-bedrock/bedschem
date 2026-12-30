@@ -5,7 +5,6 @@
 
 #include <array>
 #include <cstdint>
-#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -68,8 +67,7 @@ namespace bedschem::codecs::structure {
 			return failure(ErrorCode::MissingField, "size");
 		}
 
-		const auto volume = static_cast<int64_t>(size->x) * size->y * size->z;
-		if (size->x <= 0 || size->y <= 0 || size->z <= 0 || volume > std::numeric_limits<int32_t>::max()) {
+		if (!isValidSize(*size)) {
 			return failure(ErrorCode::InvalidField, "size");
 		}
 
